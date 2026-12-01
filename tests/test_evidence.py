@@ -9,6 +9,7 @@ from server import evidence, golive
 RANGES = {k: v for k, v in {
     "openai_user": ["20.0.0.0/24"],
     "perplexity_bot": ["30.0.0.1/32"],
+    "anthropic": ["40.0.0.0/24"],
     "google": ["2001:4860:4801:10::/64"],
 }.items()}
 
@@ -19,7 +20,7 @@ def ranges():
 
 
 def caddy(uri, ua="Mozilla/5.0", ip="9.9.9.9", referer=None, status=200, method="GET", ts=1764000000.5, port="51000"):
-    headers = {"User-Agent": [ua], "X-Forwarded-For": [f"{ip}, 10.0.0.1"]}
+    headers = {"User-Agent": [ua], "X-Real-Ip": [ip]}
     if referer:
         headers["Referer"] = [referer]
     return {"level": "info", "ts": ts, "logger": "http.log.access.log0", "msg": "handled request", "status": status,
@@ -36,8 +37,29 @@ def test_classifies_user_fetches_and_confirms_ip():
     assert (hit["kind"], hit["agent"], hit["confirmed"], hit["slug"]) == ("ai_fetch", "ChatGPT", True, "suede")
     spoofed = evidence.classify(caddy("/p/suede/", ua="ChatGPT-User/1.0", ip="66.66.66.66"), ranges())
     assert spoofed["kind"] == "ai_fetch" and spoofed["confirmed"] is False
-    claude = evidence.classify(caddy("/p/suede/page.md", ua="Claude-User/1.0"), ranges())
-    assert claude["kind"] == "ai_fetch" and claude["confirmed"] is None  # No published ranges.
+    claude = evidence.classify(caddy("/p/suede/page.md", ua="Claude-User/1.0", ip="40.0.0.3"), ranges())
+    assert claude["kind"] == "ai_fetch" and claude["confirmed"] is True
+    assert evidence.classify(caddy("/p/suede/", ua="Claude-User/1.0", ip="66.66.66.66"), ranges())["confirmed"] is False
+    assert evidence.classify(caddy("/p/suede/", ua="Claude-User/1.0"), {})["confirmed"] is None  # List unavailable.
+
+
+def test_forged_forwarded_header_is_not_trusted():
+    entry = caddy("/p/suede/", ua="ChatGPT-User/1.0")
+    entry["request"]["headers"].pop("X-Real-Ip")
+    entry["request"]["headers"]["X-Forwarded-For"] = ["20.0.0.7"]
+    assert evidence.classify(entry, ranges())["confirmed"] is False
+
+
+def test_results_count_only_confirmed_bots(tmp_path):
+    from server import results
+    entries = [caddy("/p/suede/", ua="Claude-User/1.0", ip="40.0.0.3", ts=1.0),
+               caddy("/p/suede/", ua="Claude-User/1.0", ip="66.66.66.66", ts=2.0),
+               caddy("/p/suede/", ua="Googlebot/2.1", ip="66.66.66.66", ts=3.0)]
+    unchecked = evidence.classify(caddy("/p/suede/", ua="Claude-User/1.0", ts=4.0), {})
+    evidence.append_hits(tmp_path, [evidence.classify(e, ranges()) for e in entries] + [unchecked])
+    job = {"slug": "suede", "launch": {"state": "live"}, "meta": {}, "draft": {"question": "Q?"}}
+    summary = results.summary(job, tmp_path)
+    assert summary["fetches"]["total"] == 3 and summary["fetches"]["trusted"] == 1 and summary["crawlers"] == {}
 
 
 def test_classifies_crawlers_referrals_clicks_and_ignores_noise():
@@ -71,7 +93,7 @@ def test_deployment_ids_handles_shapes():
 
 def test_sync_dedupes_across_deployments_and_never_stores_ips(tmp_path):
     (tmp_path / "measure").mkdir()
-    (tmp_path / "measure" / "ranges.json").write_text(json.dumps({"fetched_at": time.time(), "lists": RANGES}))
+    (tmp_path / "measure" / "ranges.json").write_text(json.dumps({"fetched_at": time.time(), "lists": {**{k: [] for k in evidence.RANGE_URLS}, **RANGES}}))
     fetch = railway_line(caddy("/p/suede/", ua="ChatGPT-User/1.0", ip="20.0.0.9"))
     click = railway_line(caddy("/go/suede", status=302, port="51001"))
     logs = {"d1": [fetch, click], "d2": [fetch]}  # The same request seen twice must count once.

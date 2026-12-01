@@ -20,13 +20,13 @@ import httpx
 # Checked in order, so user-triggered fetchers win over the crawlers whose names they contain.
 AGENTS = [
     ("chatgpt-user", "ChatGPT", "ai_fetch", "openai_user"),
-    ("claude-user", "Claude", "ai_fetch", None),
+    ("claude-user", "Claude", "ai_fetch", "anthropic"),
     ("perplexity-user", "Perplexity", "ai_fetch", "perplexity_user"),
     ("oai-searchbot", "ChatGPT search", "crawler", "openai_search"),
-    ("claude-searchbot", "Claude search", "crawler", None),
+    ("claude-searchbot", "Claude search", "crawler", "anthropic"),
     ("perplexitybot", "Perplexity", "crawler", "perplexity_bot"),
     ("gptbot", "OpenAI training", "crawler", "openai_gptbot"),
-    ("claudebot", "Anthropic training", "crawler", None),
+    ("claudebot", "Anthropic training", "crawler", "anthropic"),
     ("googlebot", "Google", "crawler", "google"),
     ("bingbot", "Bing", "crawler", "bing"),
     ("applebot", "Apple", "crawler", None),
@@ -37,8 +37,9 @@ AGENTS = [
     ("amazonbot", "Amazon", "crawler", None),
 ]
 
-# Published IP ranges. Anthropic publishes none, so Claude visits stay unconfirmed.
+# Published IP ranges. Anthropic publishes one list for its bots.
 RANGE_URLS = {
+    "anthropic": "https://claude.com/crawling/bots.json",
     "openai_user": "https://openai.com/chatgpt-user.json",
     "openai_search": "https://openai.com/searchbot.json",
     "openai_gptbot": "https://openai.com/gptbot.json",
@@ -70,7 +71,8 @@ def load_ranges(data: Path, fetch: Callable[[str], dict] | None = None, max_age:
     """Return {key: [networks]}, refreshing the cached lists once a day and keeping old ones on failure."""
     cache = measure_dir(data) / "ranges.json"
     stored = json.loads(cache.read_text()) if cache.exists() else {"fetched_at": 0, "lists": {}}
-    if time.time() - stored["fetched_at"] > max_age:
+    stale = time.time() - stored["fetched_at"] > max_age
+    if stale or any(key not in stored["lists"] for key in RANGE_URLS):
         fetch = fetch or (lambda url: httpx.get(url, timeout=15, follow_redirects=True).raise_for_status().json())
         for key, url in RANGE_URLS.items():
             try:
@@ -130,14 +132,12 @@ def header(request: dict, name: str) -> str:
 
 
 def client_ip(request: dict) -> str | None:
-    """The visitor's address as seen by Railway's edge, not the proxy's."""
-    real = header(request, "X-Real-Ip")
-    if real:
-        return real.strip()
-    forwarded = header(request, "X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.get("client_ip") or request.get("remote_ip")
+    """The visitor's address from X-Real-IP, the header Railway documents for this.
+
+    X-Forwarded-For is ignored because a visitor may be able to set it, and a forged
+    address inside a published range would pass as a real bot. No header means unconfirmed.
+    """
+    return header(request, "X-Real-Ip").strip() or None
 
 
 def referral_source(referer: str, query: dict) -> str | None:

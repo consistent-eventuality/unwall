@@ -67,7 +67,7 @@ export default function Results({ job }: { job: Job }) {
         : latest.label === 'Baseline' ? 'answers at baseline'
         : `answers in ${latest.label.toLowerCase()}${data.baseline ? ` · baseline ${data.baseline.page_cited}/${data.baseline.asked}` : ''}`,
     },
-    { label: 'Clicks to post', value: data.clicks, note: Object.keys(data.referrals).length ? `from ${Object.entries(data.referrals).map(([k, v]) => `${k} ${v}`).join(', ')}` : 'through Watch the original' },
+    { label: 'Clicks to post', value: data.clicks, note: 'through Watch the original, any source' },
   ]
 
   return (
@@ -115,7 +115,8 @@ export default function Results({ job }: { job: Job }) {
         </table>
       </div>
 
-      {crawlers.length > 0 && <p className="mt-3 text-xs text-faint">Crawled by {crawlers.map(([k, v]) => `${k} (${v})`).join(', ')}.</p>}
+      {Object.keys(data.referrals).length > 0 && <p className="mt-3 text-xs text-faint">Visits to the page from AI apps: {Object.entries(data.referrals).map(([k, v]) => `${k} (${v})`).join(', ')}.</p>}
+      {crawlers.length > 0 && <p className="mt-3 text-xs text-faint">Confirmed crawls: {crawlers.map(([k, v]) => `${k} (${v})`).join(', ')}.</p>}
       {error && <p role="alert" className="mt-3 text-xs text-bad">{error}</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">

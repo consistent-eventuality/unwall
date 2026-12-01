@@ -96,7 +96,8 @@ python scripts/measure.py report
 
 Limits:
 - API answers can differ from the ChatGPT, Claude, and Perplexity apps.
-- Anthropic publishes no crawler IP ranges, so Claude visits can't be confirmed.
+- Only visits whose `X-Real-IP` matches a published range count as confirmed. How Railway sets that header hasn't been tested on a live deployment.
+- Clicks to the post aren't tied to where the visitor came from, so AI referrals and clicks are separate counts.
 - Some apps hide where a visitor came from, so referral counts are a minimum.
 - Railway keeps logs for a limited time, so run the sync daily.
 

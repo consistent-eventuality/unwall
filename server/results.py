@@ -57,7 +57,7 @@ def summary(job: dict, data: Path) -> dict:
         row["total"] += 1
         row["confirmed"] += h["confirmed"] is True
         row["unconfirmable"] += h["confirmed"] is None
-    trusted = sum(r["confirmed"] + r["unconfirmable"] for r in by_agent.values())
+    trusted = sum(r["confirmed"] for r in by_agent.values())  # Only an IP match counts.
     checks = summarize_checks(citations.runs_for(data, slug))
     latest = next((c for c in reversed(checks) if any(e["asked"] for e in c["engines"].values())), None)
     baseline = next((c for c in checks if c["kind"] == "baseline"), None)
@@ -78,7 +78,7 @@ def summary(job: dict, data: Path) -> dict:
         "checking": slug in citations.ACTIVE,
         "questions": citations.questions(job),
         "fetches": {"total": len(fetches), "trusted": trusted, "by_agent": by_agent},
-        "crawlers": dict(Counter(h["agent"] for h in hits if h["kind"] == "crawler")),
+        "crawlers": dict(Counter(h["agent"] for h in hits if h["kind"] == "crawler" and h["confirmed"] is True)),
         "referrals": dict(referrals),
         "clicks": clicks,
         "visits": sum(h["kind"] == "visit" for h in hits),

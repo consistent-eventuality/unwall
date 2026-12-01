@@ -162,7 +162,7 @@ def report_html(job: dict, s: dict) -> str:
         rows.append(f"<tr><td><b>{escape(check['label'])}</b><br><span class='soft'>{escape(check['at'][:10])}</span></td>{''.join(cells)}</tr>")
     table = "".join(rows) or "<tr><td colspan='4' class='soft'>No checks yet.</td></tr>"
     questions = "".join(f"<li>{escape(q)}</li>" for q in s["questions"])
-    agents = ", ".join(f"{escape(k)} {v['confirmed'] + v['unconfirmable']}" for k, v in s["fetches"]["by_agent"].items()) or "none yet"
+    agents = ", ".join(f"{escape(k)} {v['confirmed']}" for k, v in s["fetches"]["by_agent"].items() if v["confirmed"]) or "none yet"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>AI report · {escape(meta['creator'])}</title><style>{REPORT_CSS}</style></head><body><main>
 <p class="eyebrow">AI visibility report</p><h1>{escape(draft['question'])}</h1>
@@ -171,14 +171,15 @@ def report_html(job: dict, s: dict) -> str:
 <div class="stats">
 <div class="stat"><span>AI fetched the page for someone's question</span><b>{s['fetches']['trusted']}</b><span>{agents}</span></div>
 <div class="stat"><span>Answers that cited the page (latest check)</span><b>{cited}</b><span>{base}</span></div>
-<div class="stat"><span>Clicks through to the original post</span><b>{s['clicks']}</b><span>Arrived from AI apps: {referrals}</span></div>
+<div class="stat"><span>Clicks through to the original post</span><b>{s['clicks']}</b><span>Through Watch the original, from any source</span></div>
 </div>
+<p class="soft">Visits to the page from AI apps: {referrals}. These are counted separately from clicks to the post.</p>
 <h2>Citation checks</h2><table><thead><tr><th>Check</th><th>ChatGPT</th><th>Claude</th><th>Perplexity</th></tr></thead><tbody>{table}</tbody></table>
 <h2>Questions asked each time</h2><ul>{questions}</ul>
 <h2>How to read this</h2><ul>
 <li>The baseline was taken right after the page went live, before any search index had it. Citations above the baseline are what the page added.</li>
 <li>Each check tells the engine to search first, then records which sources it cites. Answers in the ChatGPT, Claude and Perplexity apps can differ.</li>
-<li>AI fetches count only visits from published IP ranges, or from Claude, which publishes none. Claimed visits from other addresses are left out.</li>
+<li>AI fetches count only visits whose address matches a list the AI company publishes. Claimed visits from other addresses are left out.</li>
 <li>Some apps hide where a visitor came from, so referral counts are a minimum.</li>
 </ul></main></body></html>"""
 
