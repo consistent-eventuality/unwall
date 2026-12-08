@@ -29,9 +29,9 @@ BASE_URL = os.environ.get("UNWALL_BASE_URL", "http://127.0.0.1:8787").rstrip("/"
 MAX_UPLOAD = 500 * 1024 * 1024
 ALLOWED = {".mp4", ".mov", ".m4v", ".webm"}
 SAMPLE_INFO = {
-    "narrated": {"title": "Why white midsoles turn yellow", "kind": "Spoken", "note": "Knowledge lives in the voiceover"},
-    "onscreen": {"title": "Suede rescue in 4 moves", "kind": "On-screen text", "note": "No speech at all"},
-    "demo": {"title": "Deep clean knit sneakers", "kind": "Demonstration", "note": "Voice and visuals each hold facts"},
+    "narrated": {"title": "Best breakfast burrito in the Mission", "kind": "Spoken", "note": "The tips are in the voiceover"},
+    "onscreen": {"title": "Richmond District bakery crawl", "kind": "On-screen text", "note": "No speech at all"},
+    "demo": {"title": "Sneaker cleaning in Oakland", "kind": "Voice + screen", "note": "Prices only appear on screen"},
 }
 
 JOBS.mkdir(parents=True, exist_ok=True)
@@ -119,10 +119,10 @@ def start(video_name: str, original: str, sample: str | None, folder: Path, job_
         "id": job_id, "status": "queued", "error": None, "video": video_name, "filename": original, "sample": sample,
         "duration": 0, "transcript": [], "frames": [], "draft": None, "slug": None, "url": None, "approved_at": None,
         "meta": {
-            "creator": "Mara Voss" if sample else "", "credential": "Sneaker restorer (sample creator)" if sample else "",
-            "platform": "Instagram", "followers": "412K" if sample else "", "profile_url": "https://example.com/mara-voss" if sample else "",
-            "source_url": f"https://example.com/videos/{sample}" if sample else "", "views": "2.1M" if sample else "",
-            "views_count": "2100000" if sample else "", "stats_date": today.strftime("%B %Y"), "posted_date": today.isoformat(),
+            "creator": "Mara Voss" if sample else "", "credential": "Bay Area food and local guide (sample creator)" if sample else "",
+            "platform": "Instagram", "followers": "18K" if sample else "", "profile_url": "https://example.com/mara-voss" if sample else "",
+            "source_url": f"https://example.com/videos/{sample}" if sample else "", "views": "64K" if sample else "",
+            "views_count": "64000" if sample else "", "stats_date": today.strftime("%B %Y"), "posted_date": today.isoformat(),
         },
     }
     (folder / "job.json").write_text(json.dumps(job))

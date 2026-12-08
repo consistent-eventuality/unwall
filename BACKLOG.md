@@ -15,7 +15,6 @@ Read this before proposing features. **Next** is the current plan, **Parked** is
 4. **Creator hub pages** at `/c/<creator>/`. List every answer by that creator, with `Person` structured data linking to their Instagram and TikTok. Each answer links up to its hub.
 5. **Better default questions to track.** Suggest local phrasings ("best X in [neighborhood]") and a "find me a video of…" version for each page.
 6. **Check the consumer apps by hand.** Ask a fixed set of questions in the ChatGPT, Claude, and Perplexity apps and compare with what the API checks show.
-7. **Local sample videos** to replace the how-to samples.
 
 ## Parked
 

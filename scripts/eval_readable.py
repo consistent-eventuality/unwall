@@ -22,25 +22,25 @@ GPT = sys.argv[1] if len(sys.argv) > 1 else "gpt-5"
 # Every inner list is "any of these"; all inner lists must match.
 QUESTIONS = {
     "narrated": [
-        ("Why do white midsoles turn yellow?", [["oxidiz", "oxidation"]]),
-        ("Where should sneakers not be stored?", [["windowsill"]]),
-        ("What should sneakers be stuffed with?", [["acid-free", "acid free"]]),
-        ("Why avoid newspaper?", [["ink"]]),
-        ("What should be used instead of chlorine bleach?", [["soap"], ["brush"]]),
+        ("Where should I get a breakfast burrito in the Mission?", [["ventanita"]]),
+        ("What should you order there?", [["chorizo"], ["potato"]]),
+        ("How much does it cost?", [["11", "eleven"]]),
+        ("When is the line shortest?", [["8:30", "8.30", "eight thirty"]]),
+        ("Which salsa is the hottest?", [["green"]]),
     ],
     "onscreen": [
-        ("How long should wet suede air dry?", [["24"]]),
-        ("What kind of brush is used?", [["crepe"]]),
-        ("What goes on the cloth?", [["vinegar"]]),
-        ("How long is the steaming step?", [["10"]]),
-        ("How far away should the kettle be held?", [["15"]]),
+        ("Which bakery sells a black sesame morning bun?", [["fogwell"]]),
+        ("How much are the egg tarts at Owlet Bake House?", [["7"]]),
+        ("Which days can you buy the country sourdough at Two Tides Bread?", [["thursday"], ["sunday"]]),
+        ("By when does the morning bun sell out?", [["10"]]),
+        ("What street is Owlet Bake House on?", [["balboa"]]),
     ],
     "demo": [
-        ("What gets removed before cleaning?", [["lace"], ["insole"]]),
-        ("What is the soap to water ratio?", [["1 tsp", "1 teaspoon", "one teaspoon"], ["1 cup", "one cup"]]),
-        ("Which direction do you work across the shoe?", [["toe"], ["heel"]]),
-        ("What do you blot with?", [["microfiber"]]),
-        ("How long should they dry?", [["12"]]),
+        ("Where can I get sneakers cleaned in Oakland?", [["midsole clinic"]]),
+        ("Which neighborhood is it in?", [["temescal"]]),
+        ("How much is a standard clean?", [["35"]]),
+        ("How much extra for suede?", [["15"]]),
+        ("How long is the turnaround?", [["3 days", "three days"]]),
     ],
 }
 

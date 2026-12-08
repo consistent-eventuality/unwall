@@ -1,4 +1,6 @@
-"""Generate three original sample videos with a fictional creator.
+"""Generate three original sample videos: local recommendations from a fictional creator.
+
+The creator and every place in them are made up; only the neighborhoods are real.
 
 Each one stresses a different extraction path:
   narrated   - the knowledge is in speech
@@ -35,19 +37,18 @@ VIDEOS = {
         "bg": (24, 26, 24),
         "accent": (226, 240, 120),
         "voice": (
-            "White midsoles turn yellow because the foam and rubber oxidize. "
-            "Sunlight and heat speed that up, so never store your pairs on a windowsill. "
-            "Keep them in a cool, dark closet. "
-            "Stuff them with acid-free tissue, because newspaper ink can transfer onto the lining. "
-            "And skip chlorine bleach. It can make yellowing worse over time. "
-            "Use mild soap and a soft brush instead."
+            "The best breakfast burrito in the Mission right now is at Ventanita Azul, a walk-up window on 22nd Street. "
+            "Get the chorizo and potato. It's eleven dollars. "
+            "They only make breakfast burritos until 11 a.m., and the line is shortest before 8:30. "
+            "Ask for the green salsa on the side. It's the hottest one they have. "
+            "There's no seating, so take it to Dolores Park."
         ),
         "scenes": [
-            Scene("MARA VOSS", "Why white midsoles turn yellow"),
-            Scene("THE CAUSE", "Oxidation"),
-            Scene("STORAGE", "Cool. Dark. Closed."),
-            Scene("STUFFING", "Tissue, not newspaper"),
-            Scene("CLEANING", "Skip the bleach"),
+            Scene("MARA VOSS", "Best breakfast burrito in the Mission"),
+            Scene("THE SPOT", "Ventanita Azul", "Walk-up window, 22nd St"),
+            Scene("ORDER", "Chorizo + potato"),
+            Scene("TIMING", "Go early"),
+            Scene("PRO TIP", "Green salsa on the side"),
         ],
     },
     "onscreen": {
@@ -55,29 +56,29 @@ VIDEOS = {
         "accent": (244, 176, 112),
         "voice": None,
         "scenes": [
-            Scene("MARA VOSS", "Suede rescue in 4 moves", "Water stain? Do not panic.", 3.5),
-            Scene("MOVE 1", "Let it dry", "Air dry 24 hours. No hair dryer.", 5),
-            Scene("MOVE 2", "Crepe brush", "Brush the whole panel to lift the nap.", 5),
-            Scene("MOVE 3", "White vinegar", "Dab on a cloth. Blot. Never rub.", 5),
-            Scene("MOVE 4", "Steam, 10 seconds", "Hold the kettle 15 cm away, then brush one direction.", 6),
+            Scene("MARA VOSS", "Richmond District bakery crawl", "3 stops before noon. No talking, just eating.", 3.5),
+            Scene("STOP 1 · CLEMENT ST", "Fogwell Bakery", "Black sesame morning bun, $6. Sells out by 10 a.m.", 5.5),
+            Scene("STOP 2 · BALBOA ST", "Owlet Bake House", "Egg tarts, 3 for $7. Get them warm, out at 9 and 11.", 5.5),
+            Scene("STOP 3 · GEARY BLVD", "Two Tides Bread", "Country sourdough, $12. Thursday to Sunday only.", 5.5),
+            Scene("THE VERDICT", "Start at Fogwell", "The morning bun goes first. Cash is faster at all three.", 5),
         ],
     },
     "demo": {
         "bg": (22, 34, 44),
         "accent": (130, 214, 232),
         "voice": (
-            "Here is how I deep clean knit sneakers. "
-            "Take the laces and insoles out first. "
-            "Mix your solution using the ratio on screen. "
-            "Work in small circles with a soft brush, from the toe to the heel. "
-            "Blot with a microfiber towel, then let them dry for the time shown here."
+            "If your sneakers need a real deep clean, take them to Midsole Clinic on Telegraph Avenue in Temescal. "
+            "The price for a standard clean is on screen. "
+            "Suede and nubuck cost extra, so ask before you drop them off. "
+            "Turnaround is shown here, and they text you when your pair is ready. "
+            "Mine came back with the midsoles looking brand new."
         ),
         "scenes": [
-            Scene("MARA VOSS", "Deep clean knit sneakers"),
-            Scene("PREP", "Laces and insoles out"),
-            Scene("SOLUTION", "1 tsp soap", "per 1 cup of cool water"),
-            Scene("TECHNIQUE", "Small circles", "Toe to heel"),
-            Scene("DRY", "12 hours", "Stuffed, away from direct heat"),
+            Scene("MARA VOSS", "Where to get sneakers cleaned in Oakland"),
+            Scene("THE SHOP", "Midsole Clinic", "Telegraph Ave, Temescal"),
+            Scene("PRICE", "Standard clean $35", "Suede or nubuck +$15"),
+            Scene("TURNAROUND", "Ready in 3 days", "Closed Mondays"),
+            Scene("RESULT", "Midsoles like new"),
         ],
     },
 }
@@ -95,14 +96,14 @@ def wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int) -> list[str]:
     return lines + ([cur] if cur else [])
 
 
-def draw_shoe(draw: ImageDraw.ImageDraw, x: float, y: float, color, sole) -> None:
-    upper = [(x, y + 120), (x + 30, y + 30), (x + 120, y), (x + 190, y + 66), (x + 300, y + 112),
-             (x + 372, y + 150), (x + 382, y + 196), (x, y + 196)]
-    draw.polygon(upper, fill=color)
-    draw.rounded_rectangle((x - 8, y + 190, x + 392, y + 236), radius=20, fill=sole)
+def draw_pin(draw: ImageDraw.ImageDraw, x: float, y: float, color, light) -> None:
+    """A map pin over a few streets: the place is the point."""
     for i in range(4):
-        px = x + 140 + i * 34
-        draw.line((px, y + 38 + i * 19, px + 30, y + 70 + i * 19), fill=sole, width=6)
+        draw.line((x - 240, y + 120 + i * 62, x + 240, y + 80 + i * 62), fill=light, width=5)
+    draw.line((x - 60, y - 10, x + 40, y + 330), fill=light, width=5)
+    draw.ellipse((x - 70, y - 20, x + 70, y + 120), fill=color)
+    draw.polygon([(x - 56, y + 80), (x + 56, y + 80), (x, y + 200)], fill=color)
+    draw.ellipse((x - 26, y + 24, x + 26, y + 76), fill=light)
 
 
 def frame(scene: Scene, t: float, progress: float, bg, accent) -> Image.Image:
@@ -122,7 +123,8 @@ def frame(scene: Scene, t: float, progress: float, bg, accent) -> Image.Image:
     bob = math.sin(t * 2.2) * 9
     glow = tuple(min(255, c + 22) for c in bg)
     d.ellipse((60, 690, 660, 1180), fill=glow)
-    draw_shoe(d, 160 + math.sin(t) * 12, 830 + bob, accent, (246, 244, 236))
+    street = tuple(min(255, c + 46) for c in bg)
+    draw_pin(d, 360 + math.sin(t) * 10, 800 + bob, accent, street)
     return img
 
 
